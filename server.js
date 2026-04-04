@@ -14,6 +14,7 @@ app.use('/api/players', require('./routes/players'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/match', require('./routes/match'));
 app.use('/api/teams', require('./routes/teams'));
+app.use('/api/stats', require('./routes/stats'));
 
 // Ruta para obtener la clave pública VAPID (el frontend la necesita)
 app.get('/api/push/vapid-public-key', (req, res) => {

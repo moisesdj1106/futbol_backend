@@ -94,27 +94,28 @@ router.get('/favorites/matches', verifyToken, async (req, res) => {
     const allMatches = [];
     for (const fav of favs.rows) {
       try {
-        // Próximos
         const scheduled = await api.getTeamMatches(fav.team_id, 'SCHEDULED');
         allMatches.push(...scheduled.slice(0, 5));
       } catch { /* sin partidos */ }
 
       try {
-        // En vivo
         const live = await api.getTeamMatches(fav.team_id, 'IN_PLAY');
         allMatches.push(...live);
       } catch { /* sin partidos */ }
 
       try {
-        // Recientes finalizados
         const finished = await api.getTeamMatches(fav.team_id, 'FINISHED');
-        allMatches.push(...finished.slice(0, 3));
+        // Solo los 5 más recientes, ordenados de más reciente a más antiguo
+        const recent = finished
+          .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
+          .slice(0, 5);
+        allMatches.push(...recent);
       } catch { /* sin partidos */ }
     }
 
-    allMatches.sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate));
+    // Quitar duplicados
     const unique = allMatches.filter((m, i, arr) => arr.findIndex(x => x.id === m.id) === i);
-    res.json(unique.slice(0, 30));
+    res.json(unique);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

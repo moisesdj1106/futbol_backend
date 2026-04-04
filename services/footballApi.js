@@ -41,4 +41,4 @@ async function getTeam(teamId) {
   return apiFetch(`/teams/${teamId}`);
 }
 
-module.exports = { getCompetitions, getTeamsByCompetition, getTeamMatches, getLiveMatches, getMatch, getTeam };
+module.exports = { apiFetch, getCompetitions, getTeamsByCompetition, getTeamMatches, getLiveMatches, getMatch, getTeam };
