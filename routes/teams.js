@@ -105,10 +105,13 @@ router.get('/favorites/matches', verifyToken, async (req, res) => {
 
       try {
         const finished = await api.getTeamMatches(fav.team_id, 'FINISHED');
-        // Solo los 5 más recientes, ordenados de más reciente a más antiguo
+        // Solo los 3 más recientes de los últimos 21 días (aprox 3 jornadas)
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - 21);
         const recent = finished
+          .filter(m => new Date(m.utcDate) >= cutoff)
           .sort((a, b) => new Date(b.utcDate) - new Date(a.utcDate))
-          .slice(0, 5);
+          .slice(0, 3);
         allMatches.push(...recent);
       } catch { /* sin partidos */ }
     }
