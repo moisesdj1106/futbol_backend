@@ -48,9 +48,21 @@ router.get('/matchday/:code', verifyToken, async (req, res) => {
   try {
     const cached = getCache(key);
     if (cached) return res.json(cached);
-    const url = matchday
-      ? `/competitions/${req.params.code}/matches?matchday=${matchday}`
-      : `/competitions/${req.params.code}/matches?status=SCHEDULED,IN_PLAY,PAUSED,FINISHED`;
+
+    let url;
+    if (matchday) {
+      url = `/competitions/${req.params.code}/matches?matchday=${matchday}`;
+    } else {
+      // Sin jornada: traer solo partidos de los próximos 14 días y últimos 7
+      const from = new Date();
+      from.setDate(from.getDate() - 7);
+      const to = new Date();
+      to.setDate(to.getDate() + 14);
+      const fromStr = from.toISOString().slice(0, 10);
+      const toStr = to.toISOString().slice(0, 10);
+      url = `/competitions/${req.params.code}/matches?dateFrom=${fromStr}&dateTo=${toStr}`;
+    }
+
     const data = await api.apiFetch(url);
     setCache(key, data);
     res.json(data);
