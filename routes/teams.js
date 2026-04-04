@@ -59,7 +59,13 @@ router.get('/match/:matchId', verifyToken, async (req, res) => {
     const match = await api.getMatch(req.params.matchId);
     res.json(match);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    // Si la API devuelve 403/429 por límite del plan gratuito, devolver estructura vacía
+    console.error('Error match detail:', err.message);
+    res.status(200).json({
+      status: 'UNAVAILABLE',
+      message: 'Detalle no disponible en el plan actual',
+      goals: [], bookings: [], substitutions: [], lineups: [],
+    });
   }
 });
 
