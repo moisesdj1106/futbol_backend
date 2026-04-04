@@ -14,7 +14,6 @@ app.use('/api/players', require('./routes/players'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/match', require('./routes/match'));
 app.use('/api/teams', require('./routes/teams'));
-app.use('/api/football', require('./routes/football'));
 
 app.get('/', (req, res) => res.json({ message: 'Futbol API corriendo' }));
 
