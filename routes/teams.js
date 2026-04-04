@@ -6,10 +6,23 @@ const api = require('../services/footballApi');
 
 // ── Rutas fijas primero (antes de las con parámetros) ──
 
+// Cache simple en memoria (5 minutos)
+const cache = new Map();
+function getCache(key) {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.ts > 5 * 60 * 1000) { cache.delete(key); return null; }
+  return entry.data;
+}
+function setCache(key, data) { cache.set(key, { data, ts: Date.now() }); }
+
 // Listar ligas disponibles
 router.get('/competitions', verifyToken, async (req, res) => {
   try {
+    const cached = getCache('competitions');
+    if (cached) return res.json(cached);
     const data = await api.getCompetitions();
+    setCache('competitions', data);
     res.json(data);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -18,8 +31,12 @@ router.get('/competitions', verifyToken, async (req, res) => {
 
 // Equipos de una liga
 router.get('/competitions/:code/teams', verifyToken, async (req, res) => {
+  const key = `teams_${req.params.code}`;
   try {
+    const cached = getCache(key);
+    if (cached) return res.json(cached);
     const teams = await api.getTeamsByCompetition(req.params.code);
+    setCache(key, teams);
     res.json(teams);
   } catch (err) {
     res.status(500).json({ message: err.message });
