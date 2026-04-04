@@ -35,7 +35,7 @@ router.get('/:teamId/matches', verifyToken, async (req, res) => {
   }
 });
 
-// Detalle de un partido en vivo
+// Detalle completo de un partido (alineaciones + stats + eventos)
 router.get('/match/:matchId', verifyToken, async (req, res) => {
   try {
     const match = await api.getMatch(req.params.matchId);
@@ -59,15 +59,18 @@ router.get('/live', verifyToken, async (req, res) => {
 router.post('/favorites', verifyToken, async (req, res) => {
   const { team_id, team_name, team_short, team_crest } = req.body;
   try {
+    // Truncar team_short por si acaso
+    const shortName = team_short ? team_short.substring(0, 50) : team_name?.substring(0, 50);
     const result = await pool.query(
       `INSERT INTO user_favorites (user_id, team_id, team_name, team_short, team_crest)
        VALUES ($1,$2,$3,$4,$5)
        ON CONFLICT (user_id, team_id) DO NOTHING
        RETURNING *`,
-      [req.user.id, team_id, team_name, team_short, team_crest]
+      [req.user.id, team_id, team_name, shortName, team_crest]
     );
     res.json({ message: 'Favorito agregado', favorite: result.rows[0] });
   } catch (err) {
+    console.error('Error favorito:', err.message);
     res.status(500).json({ message: err.message });
   }
 });
